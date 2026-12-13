@@ -29,7 +29,6 @@
 
         .hidden { display: none !important; }
 
-        /* --- Главное меню --- */
         .menu-header { text-align: center; margin-bottom: 30px; margin-top: 20px; }
         .menu-header h1 { margin: 0 0 10px 0; font-size: 24px; }
         .menu-header p { margin: 0; color: var(--hint); font-size: 15px; }
@@ -55,10 +54,8 @@
         }
         .tg-btn:active { opacity: 0.6; }
 
-        /* --- Экран викторины --- */
         .quiz-container { display: flex; flex-direction: column; height: 100%; }
         
-        /* Счетчик вопросов и Таймер */
         .top-bar {
             display: flex;
             justify-content: space-between;
@@ -102,7 +99,6 @@
         .tg-btn.correct { background-color: #34c759 !important; color: white !important; }
         .tg-btn.wrong { background-color: #ff3b30 !important; color: white !important; }
 
-        /* --- Итоги --- */
         .result-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh; text-align: center; }
         .result-emoji { font-size: 64px; margin-bottom: 20px; }
         .result-title { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
@@ -119,10 +115,27 @@
             <p>Выбери, что хочешь прокачать</p>
         </div>
         <div class="menu-list">
-            <button class="tg-btn" onclick="startQuiz('geo')">🌍 География</button>
+            <button class="tg-btn" onclick="showGeoMenu()">🌍 География</button>
             <button class="tg-btn" onclick="startQuiz('math')">📐 Математика</button>
             <button class="tg-btn" onclick="startQuiz('rus')">📚 Русский язык</button>
             <button class="tg-btn" onclick="tg.showAlert('Статистика доступна в самом боте! Нажми кнопку 📊 Мой профиль в чате.')">📊 Мой профиль</button>
+        </div>
+    </div>
+
+    <!-- МЕНЮ ГЕОГРАФИИ (РЕГИОНЫ) -->
+    <div id="screen-geo" class="hidden">
+        <div class="menu-header">
+            <h1>География 🌍</h1>
+            <p>Выбери регион</p>
+        </div>
+        <div class="menu-list">
+            <button class="tg-btn" onclick="startQuiz('geo', 'europe')">🇪🇺 Европа</button>
+            <button class="tg-btn" onclick="startQuiz('geo', 'asia')">🌏 Азия</button>
+            <button class="tg-btn" onclick="startQuiz('geo', 'america')">🌎 Америка</button>
+            <button class="tg-btn" onclick="startQuiz('geo', 'africa')">🌍 Африка</button>
+            <button class="tg-btn" onclick="startQuiz('geo', 'oceania')">🏝 Океания</button>
+            <button class="tg-btn" onclick="startQuiz('geo', 'mixed')">🌐 Смешанная</button>
+            <button class="tg-btn" style="margin-top: 15px; background-color: var(--btn); color: var(--btn-text);" onclick="showScreen('screen-menu')">⬅️ Назад</button>
         </div>
     </div>
 
@@ -148,39 +161,45 @@
         const tg = window.Telegram.WebApp;
         tg.ready(); tg.expand();
 
-        // ОГРОМНЫЙ БАНК ВОПРОСОВ (Больше 30 на каждую тему)
+        // ОГРОМНЫЙ БАНК ВОПРОСОВ (С РЕГИОНАМИ)
         const questionsDB = {
             'geo': [
-                { q: "Столица Австрии?", options: ["Вена", "Зальцбург", "Грац", "Инсбрук"], correct: "Вена" },
-                { q: "Столица Франции?", options: ["Париж", "Лион", "Марсель", "Тулуза"], correct: "Париж" },
-                { q: "Столица Германии?", options: ["Берлин", "Мюнхен", "Гамбург", "Франкфурт"], correct: "Берлин" },
-                { q: "Столица Японии?", options: ["Токио", "Киото", "Осака", "Хиросима"], correct: "Токио" },
-                { q: "Столица США?", options: ["Вашингтон", "Нью-Йорк", "Лос-Анджелес", "Чикаго"], correct: "Вашингтон" },
-                { q: "Столица Италии?", options: ["Рим", "Милан", "Неаполь", "Турин"], correct: "Рим" },
-                { q: "Столица Испании?", options: ["Мадрид", "Барселона", "Валенсия", "Севилья"], correct: "Мадрид" },
-                { q: "Столица Канады?", options: ["Оттава", "Торонто", "Монреаль", "Ванкувер"], correct: "Оттава" },
-                { q: "Столица Великобритании?", options: ["Лондон", "Манчестер", "Ливерпуль", "Эдинбург"], correct: "Лондон" },
-                { q: "Столица Китая?", options: ["Пекин", "Шанхай", "Гонконг", "Тайбэй"], correct: "Пекин" },
-                { q: "Столица Бразилии?", options: ["Бразилиа", "Рио-де-Жанейро", "Сан-Паулу", "Сальвадор"], correct: "Бразилиа" },
-                { q: "Столица Австралии?", options: ["Канберра", "Сидней", "Мельбурн", "Брисбен"], correct: "Канберра" },
-                { q: "Столица Египта?", options: ["Каир", "Александрия", "Гиза", "Луксор"], correct: "Каир" },
-                { q: "Столица Турции?", options: ["Анкара", "Стамбул", "Измир", "Анталья"], correct: "Анкара" },
-                { q: "Столица Южной Кореи?", options: ["Сеул", "Пусан", "Инчхон", "Тэгу"], correct: "Сеул" },
-                { q: "Столица Аргентины?", options: ["Буэнос-Айрес", "Кордова", "Росарио", "Мендоса"], correct: "Буэнос-Айрес" },
-                { q: "Столица Индии?", options: ["Нью-Дели", "Мумбаи", "Калькутта", "Ченнаи"], correct: "Нью-Дели" },
-                { q: "Столица Мексики?", options: ["Мехико", "Гвадалахара", "Монтеррей", "Пуэбла"], correct: "Мехико" },
-                { q: "Столица Швейцарии?", options: ["Берн", "Цюрих", "Женева", "Базель"], correct: "Берн" },
-                { q: "Столица Швеции?", options: ["Стокгольм", "Гётеборг", "Мальмё", "Уппсала"], correct: "Стокгольм" },
-                { q: "Столица Норвегии?", options: ["Осло", "Берген", "Тронхейм", "Ставангер"], correct: "Осло" },
-                { q: "Столица Финляндии?", options: ["Хельсинки", "Эспоо", "Тампере", "Турку"], correct: "Хельсинки" },
-                { q: "Столица Греции?", options: ["Афины", "Салоники", "Патры", "Ираклион"], correct: "Афины" },
-                { q: "Столица Польши?", options: ["Варшава", "Краков", "Гданьск", "Лодзь"], correct: "Варшава" },
-                { q: "Столица Португалии?", options: ["Лиссабон", "Порту", "Брага", "Коимбра"], correct: "Лиссабон" },
-                { q: "Столица Нидерландов?", options: ["Амстердам", "Роттердам", "Гаага", "Утрехт"], correct: "Амстердам" },
-                { q: "Столица Бельгии?", options: ["Брюссель", "Антверпен", "Гент", "Брюгге"], correct: "Брюссель" },
-                { q: "Столица Чехии?", options: ["Прага", "Брно", "Острава", "Пльзень"], correct: "Прага" },
-                { q: "Столица Дании?", options: ["Копенгаген", "Орхус", "Оденсе", "Ольборг"], correct: "Копенгаген" },
-                { q: "Столица Венгрии?", options: ["Будапешт", "Дебрецен", "Сегед", "Мишкольц"], correct: "Будапешт" }
+                // Европа
+                { q: "Столица Австрии?", options: ["Вена", "Зальцбург", "Грац", "Инсбрук"], correct: "Вена", region: "europe" },
+                { q: "Столица Франции?", options: ["Париж", "Лион", "Марсель", "Тулуза"], correct: "Париж", region: "europe" },
+                { q: "Столица Германии?", options: ["Берлин", "Мюнхен", "Гамбург", "Франкфурт"], correct: "Берлин", region: "europe" },
+                { q: "Столица Италии?", options: ["Рим", "Милан", "Неаполь", "Турин"], correct: "Рим", region: "europe" },
+                { q: "Столица Испании?", options: ["Мадрид", "Барселона", "Валенсия", "Севилья"], correct: "Мадрид", region: "europe" },
+                { q: "Столица Великобритании?", options: ["Лондон", "Манчестер", "Ливерпуль", "Эдинбург"], correct: "Лондон", region: "europe" },
+                { q: "Столица Швейцарии?", options: ["Берн", "Цюрих", "Женева", "Базель"], correct: "Берн", region: "europe" },
+                { q: "Столица Швеции?", options: ["Стокгольм", "Гётеборг", "Мальмё", "Уппсала"], correct: "Стокгольм", region: "europe" },
+                { q: "Столица Греции?", options: ["Афины", "Салоники", "Патры", "Ираклион"], correct: "Афины", region: "europe" },
+                { q: "Столица Польши?", options: ["Варшава", "Краков", "Гданьск", "Лодзь"], correct: "Варшава", region: "europe" },
+                
+                // Азия
+                { q: "Столица Японии?", options: ["Токио", "Киото", "Осака", "Хиросима"], correct: "Токио", region: "asia" },
+                { q: "Столица Китая?", options: ["Пекин", "Шанхай", "Гонконг", "Тайбэй"], correct: "Пекин", region: "asia" },
+                { q: "Столица Индии?", options: ["Нью-Дели", "Мумбаи", "Калькутта", "Ченнаи"], correct: "Нью-Дели", region: "asia" },
+                { q: "Столица Турции?", options: ["Анкара", "Стамбул", "Измир", "Анталья"], correct: "Анкара", region: "asia" },
+                { q: "Столица Южной Кореи?", options: ["Сеул", "Пусан", "Инчхон", "Тэгу"], correct: "Сеул", region: "asia" },
+                { q: "Столица Саудовской Аравии?", options: ["Эр-Рияд", "Джидда", "Мекка", "Медина"], correct: "Эр-Рияд", region: "asia" },
+                { q: "Столица Таиланда?", options: ["Бангкок", "Пхукет", "Чиангмай", "Паттайя"], correct: "Бангкок", region: "asia" },
+                
+                // Америка
+                { q: "Столица США?", options: ["Вашингтон", "Нью-Йорк", "Лос-Анджелес", "Чикаго"], correct: "Вашингтон", region: "america" },
+                { q: "Столица Канады?", options: ["Оттава", "Торонто", "Монреаль", "Ванкувер"], correct: "Оттава", region: "america" },
+                { q: "Столица Бразилии?", options: ["Бразилиа", "Рио-де-Жанейро", "Сан-Паулу", "Сальвадор"], correct: "Бразилиа", region: "america" },
+                { q: "Столица Аргентины?", options: ["Буэнос-Айрес", "Кордова", "Росарио", "Мендоса"], correct: "Буэнос-Айрес", region: "america" },
+                { q: "Столица Мексики?", options: ["Мехико", "Гвадалахара", "Монтеррей", "Пуэбла"], correct: "Мехико", region: "america" },
+                
+                // Африка
+                { q: "Столица Египта?", options: ["Каир", "Александрия", "Гиза", "Луксор"], correct: "Каир", region: "africa" },
+                { q: "Столица ЮАР?", options: ["Претория", "Кейптаун", "Йоханнесбург", "Дурбан"], correct: "Претория", region: "africa" },
+                { q: "Столица Кении?", options: ["Найроби", "Момбаса", "Кисуму", "Накуру"], correct: "Найроби", region: "africa" },
+                
+                // Океания
+                { q: "Столица Австралии?", options: ["Канберра", "Сидней", "Мельбурн", "Брисбен"], correct: "Канберра", region: "oceania" },
+                { q: "Столица Новой Зеландии?", options: ["Веллингтон", "Окленд", "Крайстчерч", "Данидин"], correct: "Веллингтон", region: "oceania" }
             ],
             'math': [
                 { q: "Сколько будет 15 + 28?", options: ["43", "33", "53", "35"], correct: "43" },
@@ -202,17 +221,7 @@
                 { q: "Сколько будет 300 / 10?", options: ["30", "3", "300", "100"], correct: "30" },
                 { q: "Сколько будет 11 × 11?", options: ["121", "111", "131", "101"], correct: "121" },
                 { q: "Сколько будет 99 - 33?", options: ["66", "76", "56", "63"], correct: "66" },
-                { q: "Сколько будет 45 + 55?", options: ["100", "90", "110", "105"], correct: "100" },
-                { q: "Сколько будет 144 / 12?", options: ["12", "14", "10", "16"], correct: "12" },
-                { q: "Сколько будет 9 × 7?", options: ["63", "56", "72", "54"], correct: "63" },
-                { q: "Сколько будет 85 - 37?", options: ["48", "58", "42", "52"], correct: "48" },
-                { q: "Сколько будет 4 × 15?", options: ["60", "50", "65", "45"], correct: "60" },
-                { q: "Сколько будет 120 + 80?", options: ["200", "180", "220", "190"], correct: "200" },
-                { q: "Сколько будет 250 - 120?", options: ["130", "120", "140", "150"], correct: "130" },
-                { q: "Сколько будет 14 × 2?", options: ["28", "26", "32", "24"], correct: "28" },
-                { q: "Сколько будет 50 / 2?", options: ["25", "20", "30", "35"], correct: "25" },
-                { q: "Сколько будет 77 + 23?", options: ["100", "90", "110", "99"], correct: "100" },
-                { q: "Сколько будет 36 - 18?", options: ["18", "28", "16", "22"], correct: "18" }
+                { q: "Сколько будет 45 + 55?", options: ["100", "90", "110", "105"], correct: "100" }
             ],
             'rus': [
                 { q: "Выбери правильное ударение", options: ["звонИт", "звОнит", "звонИт (неверно)", "звОнИт"], correct: "звонИт" },
@@ -229,22 +238,7 @@
                 { q: "Выбери правильное ударение", options: ["цемЕнт", "цЕмент", "цемент", "цемЕнт"], correct: "цемЕнт" },
                 { q: "Выбери правильное ударение", options: ["шАрфы", "шарфЫ", "шАрфЫ", "шарфы"], correct: "шАрфы" },
                 { q: "Выбери правильное ударение", options: ["шофЁр", "шОфер", "шофер", "шофЕр"], correct: "шофЁр" },
-                { q: "Выбери правильное ударение", options: ["экспЕрт", "Эксперт", "эксперт", "экспЁрт"], correct: "экспЕрт" },
-                { q: "Выбери правильное ударение", options: ["аэропОрты", "аэропортЫ", "аэропАрты", "аЭропорты"], correct: "аэропОрты" },
-                { q: "Выбери правильное ударение", options: ["бАнты", "бантЫ", "бАнтЫ", "банты"], correct: "бАнты" },
-                { q: "Выбери правильное ударение", options: ["бухгАлтеров", "бухгалтерОв", "бухгАлтерОв", "бУхгалтеров"], correct: "бухгАлтеров" },
-                { q: "Выбери правильное ударение", options: ["вероисповЕдание", "вероисповедАние", "вероИсповедание", "вероисповедание"], correct: "вероисповЕдание" },
-                { q: "Выбери правильное ударение", options: ["водопровОд", "водопрОвод", "вОдопровод", "водопровОд (неверно)"], correct: "водопровОд" },
-                { q: "Выбери правильное ударение", options: ["газопровОд", "газопрОвод", "гАзопровод", "газопровОд (неверно)"], correct: "газопровОд" },
-                { q: "Выбери правильное ударение", options: ["граждАнство", "грАжданство", "граждАнствО", "гражданствО"], correct: "граждАнство" },
-                { q: "Выбери правильное ударение", options: ["дефИс", "дЕфис", "дефИс (неверно)", "дефис"], correct: "дефИс" },
-                { q: "Выбери правильное ударение", options: ["дешевИзна", "дешЕвизна", "дешевизнА", "дЕшевизна"], correct: "дешевИзна" },
-                { q: "Выбери правильное ударение", options: ["диспансЕр", "диспАнсер", "дИспансер", "диспансЕр (неверно)"], correct: "диспансЕр" },
-                { q: "Выбери правильное ударение", options: ["договорЁнность", "дОговоренность", "договОренность", "договореннОсть"], correct: "договорЁнность" },
-                { q: "Выбери правильное ударение", options: ["еретИк", "ерЕтик", "еретИк (неверно)", "Еретик"], correct: "еретИк" },
-                { q: "Выбери правильное ударение", options: ["знАчимость", "значИмость", "знАчимОсть", "значимОсть"], correct: "знАчимость" },
-                { q: "Выбери правильное ударение", options: ["Иксы", "иксЫ", "ИксЫ", "иксы"], correct: "Иксы" },
-                { q: "Выбери правильное ударение", options: ["корЫсть", "кОрысть", "корЫсть (неверно)", "корыстЬ"], correct: "корЫсть" }
+                { q: "Выбери правильное ударение", options: ["экспЕрт", "Эксперт", "эксперт", "экспЁрт"], correct: "экспЕрт" }
             ]
         };
 
@@ -254,9 +248,8 @@
         let timerInterval;
         let timeLeft = 20;
         const TIME_LIMIT = 20;
-        const QUESTIONS_PER_GAME = 15; // Сколько вопросов задавать за 1 игру
+        const QUESTIONS_PER_GAME = 10; 
 
-        // Функция для перемешивания массива (Фишер-Йетс)
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -267,22 +260,29 @@
 
         function showScreen(screenId) {
             document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-geo').classList.add('hidden');
             document.getElementById('screen-quiz').classList.add('hidden');
             document.getElementById('screen-result').classList.add('hidden');
             document.getElementById(screenId).classList.remove('hidden');
         }
 
-        function startQuiz(type) {
+        function showGeoMenu() {
+            tg.HapticFeedback.impactOccurred('light');
+            showScreen('screen-geo');
+        }
+
+        function startQuiz(type, region = 'mixed') {
             tg.HapticFeedback.impactOccurred('light');
             
-            // 1. Берем весь банк вопросов для выбранной темы
-            const allQuestions = questionsDB[type];
+            let pool = questionsDB[type];
             
-            // 2. Перемешиваем весь банк
-            const shuffledPool = shuffleArray([...allQuestions]);
+            // Фильтруем по региону, если это география
+            if (type === 'geo' && region !== 'mixed') {
+                pool = pool.filter(q => q.region === region);
+            }
             
-            // 3. Отрезаем ровно 15 случайных вопросов
-            currentQuestions = shuffledPool.slice(0, QUESTIONS_PER_GAME);
+            const shuffledPool = shuffleArray([...pool]);
+            currentQuestions = shuffledPool.slice(0, Math.min(QUESTIONS_PER_GAME, shuffledPool.length));
             
             currentIndex = 0;
             score = 0;
@@ -345,7 +345,6 @@
             const optionsContainer = document.getElementById('options-container');
             optionsContainer.innerHTML = '';
 
-            // Перемешиваем сами варианты ответов, чтобы правильный не был всегда сверху
             const shuffledOptions = shuffleArray([...q.options]);
 
             shuffledOptions.forEach(opt => {
