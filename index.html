@@ -36,14 +36,13 @@
 
         .menu-list { display: flex; flex-direction: column; gap: 10px; }
 
-        /* Кнопки в стиле Telegram (Inline Keyboard) */
         .tg-btn {
             background-color: var(--secondary-bg);
             color: var(--text);
             padding: 14px 16px;
             border-radius: 10px;
             display: flex;
-            justify-content: center; /* Текст по центру, как в ТГ */
+            justify-content: center;
             align-items: center;
             font-size: 16px;
             font-weight: 500;
@@ -59,14 +58,47 @@
         /* --- Экран викторины --- */
         .quiz-container { display: flex; flex-direction: column; height: 100%; }
         
-        .progress-text { text-align: center; font-size: 15px; color: var(--hint); margin-bottom: 10px; font-weight: 500; }
-        .progress-bar { width: 100%; height: 4px; background-color: var(--secondary-bg); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
-        .progress-fill { height: 100%; background-color: var(--btn); width: 0%; transition: width 0.3s ease; }
+        /* Счетчик вопросов и Таймер */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-counter {
+            background-color: var(--secondary-bg);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--hint);
+            font-weight: 600;
+        }
+
+        .timer {
+            background-color: var(--secondary-bg);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--text);
+            transition: color 0.3s, background-color 0.3s;
+        }
+        .timer.warning {
+            color: white;
+            background-color: #ff3b30; /* Красный при опасности */
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
 
         .question-text { font-size: 20px; font-weight: bold; margin-bottom: 25px; line-height: 1.4; text-align: center; }
         .options { display: flex; flex-direction: column; gap: 8px; }
 
-        /* Кнопки правильные/неправильные */
         .tg-btn.correct { background-color: #34c759 !important; color: white !important; }
         .tg-btn.wrong { background-color: #ff3b30 !important; color: white !important; }
 
@@ -96,8 +128,10 @@
 
     <!-- ЭКРАН ВИКТОРИНЫ -->
     <div id="screen-quiz" class="hidden quiz-container">
-        <div class="progress-text" id="progress-text"></div>
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="top-bar">
+            <div class="question-counter" id="question-counter"></div>
+            <div class="timer" id="timer">⏳ 20</div>
+        </div>
         <div class="question-text" id="question-text"></div>
         <div class="options" id="options-container"></div>
     </div>
@@ -114,7 +148,7 @@
         const tg = window.Telegram.WebApp;
         tg.ready(); tg.expand();
 
-        // 15 ВОПРОСОВ НА КАЖДЫЙ ПРЕДМЕТ
+        // База вопросов (как в прошлый раз)
         const questionsDB = {
             'geo': [
                 { q: "Столица Австрии?", options: ["Вена", "Зальцбург", "Грац", "Инсбрук"], correct: "Вена" },
@@ -172,6 +206,18 @@
         let currentQuestions = [];
         let currentIndex = 0;
         let score = 0;
+        let timerInterval;
+        let timeLeft = 20;
+        const TIME_LIMIT = 20;
+
+        // Функция для перемешивания массива (Фишер-Йетс)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
 
         function showScreen(screenId) {
             document.getElementById('screen-menu').classList.add('hidden');
@@ -182,11 +228,53 @@
 
         function startQuiz(type) {
             tg.HapticFeedback.impactOccurred('light');
-            currentQuestions = questionsDB[type];
+            // Копируем вопросы и ПЕРЕМЕШИВАЕМ их
+            currentQuestions = shuffleArray([...questionsDB[type]]);
             currentIndex = 0;
             score = 0;
             showScreen('screen-quiz');
             renderQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = TIME_LIMIT;
+            updateTimerUI();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `⏳ ${timeLeft}`;
+            if (timeLeft <= 5) {
+                timerEl.classList.add('warning');
+            } else {
+                timerEl.classList.remove('warning');
+            }
+        }
+
+        function timeOut() {
+            tg.HapticFeedback.notificationOccurred('error');
+            const allBtns = document.querySelectorAll('.options .tg-btn');
+            allBtns.forEach(b => {
+                b.style.pointerEvents = 'none';
+                if (b.textContent === currentQuestions[currentIndex].correct) {
+                    b.classList.add('correct');
+                }
+            });
+            
+            setTimeout(() => {
+                currentIndex++;
+                renderQuestion();
+            }, 1500);
         }
 
         function renderQuestion() {
@@ -197,26 +285,31 @@
 
             const q = currentQuestions[currentIndex];
             
-            document.getElementById('progress-text').textContent = `Вопрос ${currentIndex + 1} из ${currentQuestions.length}`;
-            document.getElementById('progress-fill').style.width = `${(currentIndex / currentQuestions.length) * 100}%`;
+            document.getElementById('question-counter').textContent = `${currentIndex + 1} / ${currentQuestions.length}`;
             document.getElementById('question-text').textContent = q.q;
 
             const optionsContainer = document.getElementById('options-container');
             optionsContainer.innerHTML = '';
 
-            q.options.forEach(opt => {
+            // Перемешиваем варианты ответов, чтобы правильный не был всегда сверху
+            const shuffledOptions = shuffleArray([...q.options]);
+
+            shuffledOptions.forEach(opt => {
                 const btn = document.createElement('button');
                 btn.className = 'tg-btn';
                 btn.textContent = opt;
                 btn.onclick = () => checkAnswer(opt, q.correct, btn);
                 optionsContainer.appendChild(btn);
             });
+
+            startTimer(); // Запускаем таймер на этот вопрос
         }
 
         function checkAnswer(selected, correct, btn) {
+            clearInterval(timerInterval); // Останавливаем таймер
             tg.HapticFeedback.impactOccurred('medium');
             
-            const allBtns = document.querySelectorAll('.tg-btn');
+            const allBtns = document.querySelectorAll('.options .tg-btn');
             allBtns.forEach(b => b.style.pointerEvents = 'none');
 
             if (selected === correct) {
@@ -232,10 +325,11 @@
             setTimeout(() => {
                 currentIndex++;
                 renderQuestion();
-            }, 1000);
+            }, 1200);
         }
 
         function finishQuiz() {
+            clearInterval(timerInterval);
             showScreen('screen-result');
             document.getElementById('result-score').textContent = `Твой результат: ${score} из ${currentQuestions.length}`;
             tg.sendData(JSON.stringify({ action: 'quiz_finished', score: score, total: currentQuestions.length }));
